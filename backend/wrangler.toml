@@ -1,0 +1,14 @@
+name = "cf-blog-api"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+
+# D1 数据库绑定（database_id 在 Step 创建 D1 后填入）
+[[d1_databases]]
+binding = "DB"
+database_name = "blog-db"
+database_id = "PLACEHOLDER_REPLACE_AFTER_D1_CREATE"
+
+# R2 存储绑定
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "blog-images"
