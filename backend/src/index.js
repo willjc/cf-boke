@@ -48,10 +48,12 @@ export default {
 function handleCors(response, request) {
   const origin = request.headers.get('Origin') || '';
   const allowed = ['https://cf-blog.pages.dev', 'http://localhost:5173'];
-  const allowOrigin = allowed.includes(origin) ? origin : allowed[0];
+  const allowOrigin = allowed.includes(origin) ? origin : null;
 
   const headers = new Headers(response.headers);
-  headers.set('Access-Control-Allow-Origin', allowOrigin);
+  if (allowOrigin) {
+    headers.set('Access-Control-Allow-Origin', allowOrigin);
+  }
   headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
 
@@ -63,7 +65,7 @@ function handleCors(response, request) {
 
 async function requireAuth(request, env, handler) {
   const authHeader = request.headers.get('Authorization') || '';
-  const token = authHeader.replace('Bearer ', '');
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : authHeader;
   if (token !== env.ADMIN_TOKEN) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
