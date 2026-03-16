@@ -178,7 +178,39 @@ async function deletePost(id, env) {
 }
 
 async function uploadImage(request, env) {
-  return new Response(JSON.stringify({ error: 'Not implemented' }), { status: 501, headers: { 'Content-Type': 'application/json' } });
+  const formData = await request.formData();
+  const file = formData.get('file');
+
+  if (!file) {
+    return new Response(JSON.stringify({ error: 'No file provided' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const ext = file.name.split('.').pop().toLowerCase();
+  const allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+  if (!allowed.includes(ext)) {
+    return new Response(JSON.stringify({ error: 'File type not allowed' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const key = `covers/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const arrayBuffer = await file.arrayBuffer();
+
+  await env.IMAGES.put(key, arrayBuffer, {
+    httpMetadata: { contentType: file.type },
+  });
+
+  const R2_PUBLIC_DOMAIN = env.R2_PUBLIC_DOMAIN || 'https://blog.dayushaiwang.com';
+  const url = `${R2_PUBLIC_DOMAIN}/${key}`;
+
+  return new Response(JSON.stringify({ url }), {
+    status: 201,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
 
 async function getAllPostsForAdmin(request, env) {

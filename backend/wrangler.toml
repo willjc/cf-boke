@@ -12,3 +12,6 @@ database_id = "c9f8d2da-0826-40c3-8cf3-988d6c51b2ec"
 [[r2_buckets]]
 binding = "IMAGES"
 bucket_name = "blog-images"
+
+[vars]
+R2_PUBLIC_DOMAIN = "https://blog.dayushaiwang.com"
