@@ -75,25 +75,132 @@ async function requireAuth(request, env, handler) {
   return handler();
 }
 
-// --- 占位函数，Task 3 实现，先返回 501 保证骨架可运行 ---
 async function getPosts(request, env) {
-  return new Response(JSON.stringify({ error: 'Not implemented' }), { status: 501, headers: { 'Content-Type': 'application/json' } });
+  const url = new URL(request.url);
+  const page = parseInt(url.searchParams.get('page') || '1', 10);
+  const limit = parseInt(url.searchParams.get('limit') || '10', 10);
+  const offset = (page - 1) * limit;
+
+  const { results } = await env.DB.prepare(
+    `SELECT id, title, slug, cover_url, published, created_at, updated_at,
+            substr(content, 1, 200) as excerpt
+     FROM posts WHERE published = 1
+     ORDER BY created_at DESC LIMIT ? OFFSET ?`
+  ).bind(limit, offset).all();
+
+  const { results: countResult } = await env.DB.prepare(
+    `SELECT COUNT(*) as total FROM posts WHERE published = 1`
+  ).all();
+
+  return new Response(JSON.stringify({
+    posts: results,
+    total: countResult[0].total,
+    page,
+    limit,
+  }), { headers: { 'Content-Type': 'application/json' } });
 }
+
 async function getPost(slug, env) {
-  return new Response(JSON.stringify({ error: 'Not implemented' }), { status: 501, headers: { 'Content-Type': 'application/json' } });
+  const post = await env.DB.prepare(
+    `SELECT * FROM posts WHERE slug = ? AND published = 1`
+  ).bind(slug).first();
+
+  if (!post) {
+    return new Response(JSON.stringify({ error: 'Not Found' }), {
+      status: 404,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  return new Response(JSON.stringify(post), {
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
+
 async function createPost(request, env) {
-  return new Response(JSON.stringify({ error: 'Not implemented' }), { status: 501, headers: { 'Content-Type': 'application/json' } });
+  const body = await request.json();
+  const { title, slug, content, cover_url, published } = body;
+
+  if (!title || !slug || !content) {
+    return new Response(JSON.stringify({ error: 'title, slug, content are required' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const result = await env.DB.prepare(
+    `INSERT INTO posts (title, slug, content, cover_url, published)
+     VALUES (?, ?, ?, ?, ?)`
+  ).bind(title, slug, content, cover_url || null, published ? 1 : 0).run();
+
+  return new Response(JSON.stringify({ id: result.meta.last_row_id }), {
+    status: 201,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
+
 async function updatePost(id, request, env) {
-  return new Response(JSON.stringify({ error: 'Not implemented' }), { status: 501, headers: { 'Content-Type': 'application/json' } });
+  const body = await request.json();
+  const { title, slug, content, cover_url, published } = body;
+
+  const existing = await env.DB.prepare(`SELECT id FROM posts WHERE id = ?`).bind(id).first();
+  if (!existing) {
+    return new Response(JSON.stringify({ error: 'Not Found' }), {
+      status: 404,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  await env.DB.prepare(
+    `UPDATE posts SET title = ?, slug = ?, content = ?, cover_url = ?, published = ?
+     WHERE id = ?`
+  ).bind(title, slug, content, cover_url || null, published ? 1 : 0, id).run();
+
+  return new Response(JSON.stringify({ ok: true }), {
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
+
 async function deletePost(id, env) {
-  return new Response(JSON.stringify({ error: 'Not implemented' }), { status: 501, headers: { 'Content-Type': 'application/json' } });
+  const existing = await env.DB.prepare(`SELECT id FROM posts WHERE id = ?`).bind(id).first();
+  if (!existing) {
+    return new Response(JSON.stringify({ error: 'Not Found' }), {
+      status: 404,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  await env.DB.prepare(`DELETE FROM posts WHERE id = ?`).bind(id).run();
+
+  return new Response(JSON.stringify({ ok: true }), {
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
+
 async function uploadImage(request, env) {
   return new Response(JSON.stringify({ error: 'Not implemented' }), { status: 501, headers: { 'Content-Type': 'application/json' } });
 }
+
 async function getAllPostsForAdmin(request, env) {
-  return new Response(JSON.stringify({ error: 'Not implemented' }), { status: 501, headers: { 'Content-Type': 'application/json' } });
+  const url = new URL(request.url);
+  const page = parseInt(url.searchParams.get('page') || '1', 10);
+  const limit = parseInt(url.searchParams.get('limit') || '100', 10);
+  const offset = (page - 1) * limit;
+
+  const { results } = await env.DB.prepare(
+    `SELECT id, title, slug, cover_url, published, created_at, updated_at,
+            substr(content, 1, 200) as excerpt
+     FROM posts ORDER BY created_at DESC LIMIT ? OFFSET ?`
+  ).bind(limit, offset).all();
+
+  const { results: countResult } = await env.DB.prepare(
+    `SELECT COUNT(*) as total FROM posts`
+  ).all();
+
+  return new Response(JSON.stringify({
+    posts: results,
+    total: countResult[0].total,
+    page,
+    limit,
+  }), { headers: { 'Content-Type': 'application/json' } });
 }
