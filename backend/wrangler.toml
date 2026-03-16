@@ -6,7 +6,7 @@ compatibility_date = "2024-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "blog-db"
-database_id = "PLACEHOLDER_REPLACE_AFTER_D1_CREATE"
+database_id = "c9f8d2da-0826-40c3-8cf3-988d6c51b2ec"
 
 # R2 存储绑定
 [[r2_buckets]]
