@@ -1,7 +1,10 @@
 import axios from 'axios'
 
+const WORKERS_URL = import.meta.env.VITE_API_URL || 'https://cf-blog-api.8863704.workers.dev'
+const BASE_URL = import.meta.env.DEV ? '/api' : `${WORKERS_URL}/api`
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: BASE_URL,
 })
 
 let adminToken = ''
