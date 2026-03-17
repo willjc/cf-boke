@@ -28,15 +28,15 @@ export function getPost(slug) {
 
 // Admin
 export function createPost(data) {
-  return api.post('/admin/posts', data, { headers: authHeaders() })
+  return api.post('/posts', data, { headers: authHeaders() })
 }
 
 export function updatePost(id, data) {
-  return api.put(`/admin/posts/${id}`, data, { headers: authHeaders() })
+  return api.put(`/posts/${id}`, data, { headers: authHeaders() })
 }
 
 export function deletePost(id) {
-  return api.delete(`/admin/posts/${id}`, { headers: authHeaders() })
+  return api.delete(`/posts/${id}`, { headers: authHeaders() })
 }
 
 export function uploadImage(file) {

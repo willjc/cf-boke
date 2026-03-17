@@ -47,7 +47,7 @@ export default {
 
 function handleCors(response, request) {
   const origin = request.headers.get('Origin') || '';
-  const allowed = ['https://cf-blog-cme.pages.dev', 'http://localhost:5173'];
+  const allowed = ['https://cf-blog-cme.pages.dev', 'https://b.dayushaiwang.com', 'http://localhost:5173'];
   const allowOrigin = allowed.includes(origin) ? origin : null;
 
   const headers = new Headers(response.headers);
